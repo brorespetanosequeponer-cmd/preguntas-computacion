@@ -1,10 +1,12 @@
 # Preguntas de computacion
 
-La pagina ofrece explicaciones breves sobre computacion y enlaces a recursos educativos. No necesita cuentas, claves ni instalaciones.
+Pagina estatica con un chat de IA centrado en computacion y preguntas sugeridas que cambian cada cinco minutos.
 
-## Abrir la pagina
+## Uso
 
-- Puedes abrir `index.html` directamente en el navegador.
-- Tambien puedes usar `http://127.0.0.1:8000` si ya esta iniciado el servidor local.
+- Abre `index.html` en un navegador o visita la pagina de GitHub Pages.
+- El chat necesita conexion a internet para comunicarse con Pollinations.
+- No se necesita una clave API y no se guardan las conversaciones al recargar la pagina.
+- Las preguntas se envian al proveedor externo Pollinations. Las respuestas pueden contener errores y el servicio puede aplicar limites.
 
-Las explicaciones incluidas funcionan sin internet. Si escribes una pregunta que no esta incluida, la pagina ofrece buscarla en la web. El historial se guarda en el navegador de este equipo.
+GitHub Pages publica esta pagina desde la rama `main`.

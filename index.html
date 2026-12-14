@@ -115,6 +115,7 @@
       transition: background 160ms ease, transform 160ms ease;
     }
     .submit:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .submit:disabled { cursor: wait; opacity: 0.65; transform: none; }
     .submit:focus-visible, .suggestion:focus-visible, .recent-query:focus-visible, .clear-button:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
     .submit svg { width: 16px; height: 16px; }
     .hint { margin: 12px 0 0; color: var(--muted); font-size: 12px; text-align: left; }
@@ -146,10 +147,15 @@
     .answer-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .answer-label { color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: 1.3px; text-transform: uppercase; }
     .close-answer { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; font-size: 20px; line-height: 1; }
-    .answer h2 { margin: 15px 0 12px; font-family: var(--serif); font-size: 25px; font-weight: 400; line-height: 1.25; }
-    .answer-text { margin: 0; color: #d4ddec; font-size: 15px; line-height: 1.75; white-space: pre-wrap; }
-    .answer-link { display: none; width: fit-content; margin-top: 16px; color: var(--green); font-size: 13px; text-underline-offset: 3px; }
-    .answer-link.visible { display: inline-block; }
+    .chat-actions { display: flex; align-items: center; gap: 12px; }
+    .clear-chat { padding: 6px 0; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+    .chat-messages { display: flex; max-height: 440px; flex-direction: column; gap: 12px; overflow-y: auto; padding: 20px 2px 6px; }
+    .chat-message { max-width: 90%; padding: 12px 15px; border: 1px solid var(--line); border-radius: 4px; font-size: 14px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .chat-message.assistant { align-self: flex-start; background: #17243a; color: #dce7f5; }
+    .chat-message.user { align-self: flex-end; border-color: var(--green); background: var(--green); color: #10211f; }
+    .chat-message.pending { color: var(--muted); font-style: italic; }
+    .chat-disclosure { margin: 12px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .chat-disclosure a { color: var(--green); text-underline-offset: 2px; }
 
     .lower { max-width: 720px; margin: 90px auto 0; }
     .lower-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 13px; border-bottom: 1px solid var(--line); }
@@ -193,7 +199,7 @@
       .suggestions { grid-template-columns: 1fr; gap: 9px; margin-top: 24px; }
       .suggestion { min-height: 58px; padding: 13px 15px; font-size: 15px; }
       .answer { padding: 18px 17px 20px; }
-      .answer h2 { font-size: 22px; }
+      .chat-message { max-width: 96%; }
       .lower { margin-top: 68px; }
       .resources { margin-top: 52px; }
       .resource-list a { align-items: flex-start; flex-direction: column; gap: 5px; }
@@ -220,7 +226,7 @@
       <section class="search-wrap" aria-label="Buscador de preguntas">
         <form class="search-box" id="question-form" role="search">
           <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-          <input id="question" name="q" type="search" placeholder="Escribe tu pregunta de computación..." aria-label="Escribe tu pregunta de computación" autocomplete="off" required>
+          <input id="question" name="q" type="search" placeholder="Escribe tu pregunta de computación..." aria-label="Escribe tu pregunta de computación" autocomplete="off" maxlength="300" required>
           <button class="submit" type="submit" aria-label="Consultar respuesta">
             <span class="submit-label">Preguntar</span>
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -230,14 +236,16 @@
         <div class="suggestions" id="suggestions" aria-label="Preguntas de computación"></div>
       </section>
 
-      <section class="answer" id="answer-panel" aria-labelledby="answer-question" aria-live="polite" hidden>
+      <section class="answer" id="answer-panel" aria-labelledby="chat-title" hidden>
         <div class="answer-top">
-          <span class="answer-label">Respuesta</span>
-          <button class="close-answer" id="close-answer" type="button" aria-label="Cerrar respuesta" title="Cerrar respuesta">×</button>
+          <span class="answer-label" id="chat-title">Asistente de computación</span>
+          <div class="chat-actions">
+            <button class="clear-chat" id="clear-chat" type="button">Borrar chat</button>
+            <button class="close-answer" id="close-answer" type="button" aria-label="Cerrar chat" title="Cerrar chat">×</button>
+          </div>
         </div>
-        <h2 id="answer-question"></h2>
-        <p class="answer-text" id="answer-text"></p>
-        <a class="answer-link" id="answer-link" target="_blank" rel="noopener noreferrer">Buscar esta pregunta en la web →</a>
+        <div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
+        <p class="chat-disclosure">Las preguntas se envían a <a href="https://pollinations.ai/" target="_blank" rel="noopener noreferrer">Pollinations</a>. La IA puede equivocarse y el servicio puede tener límites. Este sitio no guarda la conversación al recargar.</p>
       </section>
 
       <section class="resources" aria-labelledby="resources-title">
@@ -259,28 +267,10 @@
     const form = document.querySelector("#question-form");
     const input = document.querySelector("#question");
     const answerPanel = document.querySelector("#answer-panel");
-    const answerQuestion = document.querySelector("#answer-question");
-    const answerText = document.querySelector("#answer-text");
-    const answerLink = document.querySelector("#answer-link");
-
-    const answers = {
-      "que es la computacion": "La computación estudia cómo representar, procesar y comunicar información usando computadoras. Incluye el diseño de programas, el funcionamiento de los equipos y métodos para resolver problemas paso a paso.",
-      "que partes tiene una computadora": "Una computadora tiene componentes físicos (hardware), como el procesador, la memoria RAM, el almacenamiento, la placa base y los dispositivos de entrada y salida. También necesita software, como el sistema operativo y las aplicaciones, para realizar tareas.",
-      "que diferencia hay entre hardware y software": "Hardware es lo que puedes tocar: pantalla, teclado, memoria y procesador. Software son los programas e instrucciones que se ejecutan en el equipo. Ambos trabajan juntos: el hardware ejecuta el software y el software le indica qué tareas realizar.",
-      "que es un sistema operativo": "Es el programa principal que administra una computadora. Coordina el procesador, la memoria, los archivos y los dispositivos, y permite que otras aplicaciones funcionen. Windows, macOS, Linux, Android e iOS son ejemplos.",
-      "que es programar": "Programar es escribir instrucciones para que una computadora realice una tarea. Se usan lenguajes de programación para expresar esas instrucciones; después se prueba el programa y se corrigen los errores.",
-      "que es un algoritmo": "Un algoritmo es una serie finita y ordenada de pasos para resolver un problema o completar una tarea. Una receta es un ejemplo cotidiano; en computación, un programa implementa algoritmos para procesar datos.",
-      "que es un lenguaje de programacion": "Es un lenguaje formal para escribir instrucciones que una computadora puede ejecutar. Python, JavaScript, Java y C son ejemplos. Cada lenguaje tiene reglas y herramientas distintas, y se elige según el tipo de proyecto.",
-      "para que sirve python": "Python es un lenguaje de programación conocido por su sintaxis clara. Se usa para automatizar tareas, crear sitios web, analizar datos, enseñar programación y desarrollar herramientas de inteligencia artificial.",
-      "que significa codigo abierto": "Un programa de código abierto publica su código fuente bajo una licencia que permite a otras personas estudiarlo y, según las condiciones de esa licencia, modificarlo y compartirlo. Linux y Firefox son ejemplos conocidos.",
-      "que es un bug": "Un bug es un error en un programa que hace que se comporte de forma incorrecta o inesperada. Para encontrarlo, se intenta reproducir el problema, revisar los pasos o datos que lo causan y corregir el código.",
-      "como funciona internet": "Internet conecta redes y dispositivos de todo el mundo. Cuando abres una página, tu navegador solicita sus datos a un servidor; la información viaja en paquetes usando protocolos como IP y TCP, y luego el navegador la presenta.",
-      "que es una direccion ip": "Una dirección IP es un identificador numérico que permite localizar un dispositivo dentro de una red para enviarle datos. Hay direcciones IPv4, como 192.0.2.1, e IPv6, que permiten muchísimas más direcciones.",
-      "que hace dns": "DNS funciona como una agenda de internet: convierte nombres fáciles de recordar, como example.com, en direcciones IP que las computadoras usan para encontrar el servidor correcto.",
-      "que es una red informatica": "Una red informática es un conjunto de dispositivos conectados para intercambiar datos y compartir recursos. Puede ser pequeña, como el Wi-Fi de una casa, o conectar redes de todo el mundo, como internet.",
-      "que es el protocolo http": "HTTP es un protocolo que permite a un navegador y a un servidor web intercambiar solicitudes y respuestas. HTTPS añade cifrado mediante TLS para proteger los datos mientras viajan entre ambos.",
-      "que es una base de datos": "Una base de datos organiza información para poder guardarla, buscarla y actualizarla. Por ejemplo, una biblioteca podría almacenar títulos, autores y préstamos. Muchos sitios y aplicaciones usan bases de datos para gestionar sus datos."
-    };
+    const chatMessages = document.querySelector("#chat-messages");
+    const submitButton = form.querySelector("button[type='submit']");
+    const chatHistory = [];
+    let isWaitingForAnswer = false;
 
     const questionGroups = [
       [
@@ -324,29 +314,61 @@
       });
     }
 
-    function normalizeQuestion(question) {
-      return question.toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[¿?¡!.,]/g, "").trim();
+    function addMessage(role, text, isPending = false) {
+      const message = document.createElement("div");
+      message.className = `chat-message ${role}${isPending ? " pending" : ""}`;
+      message.textContent = text;
+      chatMessages.append(message);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      return message;
     }
 
-    function ask(rawQuery) {
+    async function ask(rawQuery) {
       const query = rawQuery.trim();
-      if (!query) {
+      if (!query || isWaitingForAnswer) {
         input.focus();
         return;
       }
+
+      isWaitingForAnswer = true;
+      submitButton.disabled = true;
+      input.disabled = true;
       answerPanel.hidden = false;
-      answerQuestion.textContent = query;
-      answerLink.classList.remove("visible");
       answerPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
-      const normalizedQuery = normalizeQuestion(query);
-      const answer = answers[normalizedQuery];
-      if (answer) {
-        answerText.textContent = answer;
-      } else {
-        answerText.textContent = "Todavía no tengo una explicación preparada para esta pregunta. Puedes buscarla en internet con este enlace.";
-        answerLink.href = `https://duckduckgo.com/?q=${encodeURIComponent(query)}`;
-        answerLink.classList.add("visible");
+      if (chatMessages.childElementCount === 0) {
+        addMessage("assistant", "¡Hola! Soy tu asistente de computación. Pregúntame sobre programación, computadoras, redes o software.");
+      }
+      addMessage("user", query);
+      const pendingMessage = addMessage("assistant", "Preparando una respuesta...", true);
+
+      const context = chatHistory.slice(-4).map((message) => `${message.role === "user" ? "Usuario" : "Asistente"}: ${message.text}`).join("\n");
+      const prompt = `Eres un tutor amable de computación. Responde en español claro y con ejemplos sencillos. Usa texto plano, sin Markdown, asteriscos ni bloques de código. Mantén la respuesta centrada en computación, hardware, software, programación, redes y tecnología. Si preguntan algo ajeno a esos temas, explica brevemente que este chat trata de computación. No solicites contraseñas ni datos privados.\n\n${context ? `${context}\n` : ""}Usuario: ${query}\nAsistente:`;
+
+      try {
+        const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`, {
+          headers: { Accept: "text/plain" }
+        });
+        if (response.status === 402) {
+          throw new Error("El servicio gratuito alcanzó su límite temporal para esta conexión. Espera unos 45 segundos y vuelve a intentarlo.");
+        }
+        if (!response.ok) throw new Error("El servicio de IA está ocupado. Espera un momento y vuelve a intentarlo.");
+        const answer = (await response.text()).trim().replace(/\*\*/g, "").replace(/`/g, "");
+        if (!answer) throw new Error("No llegó una respuesta. Inténtalo otra vez.");
+        pendingMessage.classList.remove("pending");
+        pendingMessage.textContent = answer;
+        chatHistory.push({ role: "user", text: query }, { role: "assistant", text: answer });
+        chatHistory.splice(0, Math.max(0, chatHistory.length - 8));
+      } catch (error) {
+        pendingMessage.classList.remove("pending");
+        pendingMessage.textContent = error instanceof TypeError
+          ? "No pude conectar con el servicio de IA. Revisa tu conexión e inténtalo de nuevo."
+          : error.message;
+      } finally {
+        isWaitingForAnswer = false;
+        submitButton.disabled = false;
+        input.disabled = false;
+        input.focus();
       }
     }
 
@@ -362,6 +384,12 @@
     }, 5 * 60 * 1000);
 
     document.querySelector("#close-answer").addEventListener("click", () => {
+      answerPanel.hidden = true;
+    });
+
+    document.querySelector("#clear-chat").addEventListener("click", () => {
+      chatHistory.length = 0;
+      chatMessages.replaceChildren();
       answerPanel.hidden = true;
     });
 
