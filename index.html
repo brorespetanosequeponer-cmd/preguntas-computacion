@@ -154,6 +154,8 @@
     .chat-message.assistant { align-self: flex-start; background: #17243a; color: #dce7f5; }
     .chat-message.user { align-self: flex-end; border-color: var(--green); background: var(--green); color: #10211f; }
     .chat-message.pending { color: var(--muted); font-style: italic; }
+    .retry-answer { display: block; margin-top: 11px; padding: 6px 10px; border: 1px solid #536985; border-radius: 3px; background: transparent; color: var(--green); cursor: pointer; font-size: 12px; }
+    .retry-answer:hover { background: #20324b; }
     .chat-disclosure { margin: 12px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
     .chat-disclosure a { color: var(--green); text-underline-offset: 2px; }
 
@@ -272,6 +274,25 @@
     const chatHistory = [];
     let isWaitingForAnswer = false;
 
+    const localAnswers = {
+      "que es la computacion": "La computación estudia cómo representar, procesar y comunicar información usando computadoras. Incluye programas, equipos y métodos para resolver problemas paso a paso.",
+      "que partes tiene una computadora": "Las partes principales son el procesador, la memoria RAM, el almacenamiento y los dispositivos de entrada y salida. El sistema operativo y las aplicaciones permiten usar esos componentes.",
+      "que diferencia hay entre hardware y software": "Hardware son las partes físicas que puedes tocar, como la pantalla y el procesador. Software son los programas e instrucciones que se ejecutan en el equipo.",
+      "que es un sistema operativo": "Es el programa principal que administra el procesador, la memoria, los archivos y los dispositivos, y permite que funcionen las aplicaciones. Windows, macOS y Linux son ejemplos.",
+      "que es un algoritmo": "Un algoritmo es una serie ordenada y finita de pasos para resolver un problema o completar una tarea.",
+      "que es programar": "Programar es escribir instrucciones para que una computadora realice una tarea. Luego se prueba el programa y se corrigen los errores.",
+      "que es un lenguaje de programacion": "Es un lenguaje formal para escribir instrucciones que una computadora puede ejecutar. Python, JavaScript, Java y C son ejemplos.",
+      "para que sirve python": "Python es un lenguaje de programación de sintaxis clara. Se utiliza para automatizar tareas, crear sitios web, analizar datos y enseñar programación.",
+      "que significa codigo abierto": "El código abierto permite consultar el código fuente de un programa y, según su licencia, estudiarlo, modificarlo y compartirlo.",
+      "que es un bug": "Un bug es un error de un programa que hace que se comporte de forma incorrecta o inesperada.",
+      "como funciona internet": "Internet conecta redes y dispositivos de todo el mundo. Los datos se envían en paquetes entre tu dispositivo y servidores, usando protocolos como IP y TCP.",
+      "que es una direccion ip": "Una dirección IP identifica un dispositivo dentro de una red para que pueda enviar y recibir datos.",
+      "que hace dns": "DNS convierte nombres de sitios fáciles de recordar en direcciones IP que las computadoras usan para encontrar servidores.",
+      "que es una red informatica": "Es un conjunto de dispositivos conectados para intercambiar datos y compartir recursos, como impresoras o conexión a internet.",
+      "que es el protocolo http": "HTTP permite que navegadores y servidores intercambien datos de páginas web. HTTPS añade cifrado para proteger esa comunicación.",
+      "que es una base de datos": "Una base de datos organiza información para guardarla, buscarla y actualizarla, por ejemplo, una lista de usuarios o libros."
+    };
+
     const questionGroups = [
       [
         "¿Qué es la computación?",
@@ -323,7 +344,23 @@
       return message;
     }
 
-    async function ask(rawQuery) {
+    function normalizeQuestion(question) {
+      return question.toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[¿?¡!.,]/g, "").trim();
+    }
+
+    function addRetryButton(message, query) {
+      const retryButton = document.createElement("button");
+      retryButton.className = "retry-answer";
+      retryButton.type = "button";
+      retryButton.textContent = "Reintentar respuesta de IA";
+      retryButton.addEventListener("click", () => {
+        message.remove();
+        ask(query, false);
+      });
+      message.append(retryButton);
+    }
+
+    async function ask(rawQuery, addUserMessage = true) {
       const query = rawQuery.trim();
       if (!query || isWaitingForAnswer) {
         input.focus();
@@ -339,7 +376,7 @@
       if (chatMessages.childElementCount === 0) {
         addMessage("assistant", "¡Hola! Soy tu asistente de computación. Pregúntame sobre programación, computadoras, redes o software.");
       }
-      addMessage("user", query);
+      if (addUserMessage) addMessage("user", query);
       const pendingMessage = addMessage("assistant", "Preparando una respuesta...", true);
 
       const context = chatHistory.slice(-4).map((message) => `${message.role === "user" ? "Usuario" : "Asistente"}: ${message.text}`).join("\n");
@@ -361,9 +398,14 @@
         chatHistory.splice(0, Math.max(0, chatHistory.length - 8));
       } catch (error) {
         pendingMessage.classList.remove("pending");
-        pendingMessage.textContent = error instanceof TypeError
+        const errorMessage = error instanceof TypeError
           ? "No pude conectar con el servicio de IA. Revisa tu conexión e inténtalo de nuevo."
           : error.message;
+        const localAnswer = localAnswers[normalizeQuestion(query)];
+        pendingMessage.textContent = localAnswer
+          ? `Respuesta local (sin IA): ${localAnswer}`
+          : errorMessage;
+        addRetryButton(pendingMessage, query);
       } finally {
         isWaitingForAnswer = false;
         submitButton.disabled = false;
