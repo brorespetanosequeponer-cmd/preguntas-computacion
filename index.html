@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090f1c">
+  <meta name="description" content="Preguntas, respuestas breves y recursos para aprender computación.">
+  <title>Preguntas de computación</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --paper: #090f1c;
+      --ink: #eff3fb;
+      --muted: #a1aec4;
+      --green: #91d6cc;
+      --green-dark: #b0e8df;
+      --coral: #f2a28a;
+      --line: #29364b;
+      --white: #121d2e;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background-color: var(--paper);
+      background-image: radial-gradient(#26354b 0.75px, transparent 0.75px);
+      background-size: 23px 23px;
+      color: var(--ink);
+      font-family: var(--sans);
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .page { width: min(100% - 48px, 1120px); margin: 0 auto; }
+    header {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 700; }
+    .brand-mark {
+      width: 31px;
+      height: 31px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--green);
+      color: var(--white);
+      font-family: var(--serif);
+      font-size: 20px;
+      line-height: 1;
+    }
+    .header-note { color: var(--muted); font-size: 13px; }
+    main { padding: clamp(58px, 10vh, 105px) 0 64px; }
+    .intro { max-width: 760px; margin: 0 auto; text-align: center; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 21px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { width: 23px; height: 1px; background: var(--coral); content: ""; }
+    h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(43px, 7vw, 78px);
+      font-weight: 400;
+      line-height: 1.02;
+    }
+    h1 em { color: var(--green); font-weight: 400; }
+    .subtitle { margin: 20px 0 0; color: var(--muted); font-size: 16px; line-height: 1.6; }
+
+    .search-wrap { max-width: 720px; margin: 52px auto 0; }
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 10px 9px 20px;
+      border: 1px solid #35445c;
+      border-radius: 5px;
+      background: var(--white);
+      box-shadow: 0 10px 32px rgb(0 0 0 / 22%);
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+    .search-box:focus-within { border-color: var(--green); box-shadow: 0 10px 32px rgb(0 0 0 / 32%), 0 0 0 3px rgb(145 214 204 / 14%); }
+    .search-icon { width: 22px; height: 22px; flex: 0 0 auto; color: var(--green); }
+    .search-box input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 16px; }
+    .search-box input::placeholder { color: #a1aec4; }
+    .submit {
+      min-height: 48px;
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 19px;
+      border: 0;
+      border-radius: 3px;
+      background: var(--green);
+      color: #10211f;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 650;
+      transition: background 160ms ease, transform 160ms ease;
+    }
+    .submit:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .submit:focus-visible, .suggestion:focus-visible, .recent-query:focus-visible, .clear-button:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
+    .submit svg { width: 16px; height: 16px; }
+    .hint { margin: 12px 0 0; color: var(--muted); font-size: 12px; text-align: left; }
+    .suggestions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin-top: 34px; }
+    .suggestion {
+      min-height: 66px;
+      padding: 15px 18px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #101a2a;
+      color: #e4eaf5;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1.4;
+      text-align: left;
+      transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+    }
+    .suggestion:hover { border-color: var(--green); background: #19273b; transform: translateY(-1px); }
+
+    .answer {
+      margin-top: 28px;
+      padding: 22px 24px 24px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--coral);
+      border-radius: 4px;
+      background: #101a2a;
+    }
+    .answer[hidden] { display: none; }
+    .answer-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .answer-label { color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: 1.3px; text-transform: uppercase; }
+    .close-answer { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; font-size: 20px; line-height: 1; }
+    .answer h2 { margin: 15px 0 12px; font-family: var(--serif); font-size: 25px; font-weight: 400; line-height: 1.25; }
+    .answer-text { margin: 0; color: #d4ddec; font-size: 15px; line-height: 1.75; white-space: pre-wrap; }
+    .answer-link { display: none; width: fit-content; margin-top: 16px; color: var(--green); font-size: 13px; text-underline-offset: 3px; }
+    .answer-link.visible { display: inline-block; }
+
+    .lower { max-width: 720px; margin: 90px auto 0; }
+    .lower-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 13px; border-bottom: 1px solid var(--line); }
+    .lower h2 { margin: 0; font-family: var(--serif); font-size: 21px; font-weight: 400; }
+    .clear-button { padding: 4px 0; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+    .history { min-height: 68px; }
+    .empty { margin: 17px 0; color: var(--muted); font-size: 13px; }
+    .recent-list { display: flex; flex-direction: column; }
+    .recent-query {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 15px 2px;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: none;
+      cursor: pointer;
+      text-align: left;
+    }
+    .recent-query span:first-child { overflow: hidden; color: #e4eaf5; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+    .recent-query span:last-child { flex: 0 0 auto; color: var(--green); font-size: 12px; }
+    .resources { max-width: 720px; margin: 64px auto 0; }
+    .resource-list { display: flex; flex-direction: column; }
+    .resource-list a { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 16px 2px; border-bottom: 1px solid var(--line); color: #e4eaf5; font-size: 14px; text-decoration: none; }
+    .resource-list a span:last-child { color: var(--green); font-size: 12px; text-align: right; }
+    .resource-list a:hover span:first-child { color: var(--green); }
+    footer { display: flex; justify-content: center; padding: 10px 0 25px; color: #9ba69e; font-size: 11px; }
+
+    @media (max-width: 560px) {
+      .page { width: min(100% - 32px, 1120px); }
+      header { height: 68px; }
+      .header-note { max-width: 130px; font-size: 11px; text-align: right; }
+      main { padding-top: 65px; }
+      .search-wrap { margin-top: 32px; }
+      .search-box { gap: 9px; padding-left: 13px; }
+      .search-box input { font-size: 14px; }
+      .submit { min-height: 45px; padding: 0 13px; }
+      .submit-label { display: none; }
+      .suggestions { grid-template-columns: 1fr; gap: 9px; margin-top: 24px; }
+      .suggestion { min-height: 58px; padding: 13px 15px; font-size: 15px; }
+      .answer { padding: 18px 17px 20px; }
+      .answer h2 { font-size: 22px; }
+      .lower { margin-top: 68px; }
+      .resources { margin-top: 52px; }
+      .resource-list a { align-items: flex-start; flex-direction: column; gap: 5px; }
+      .resource-list a span:last-child { text-align: left; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">?</span><span>Computación para todos</span></div>
+      <span class="header-note">Preguntas y recursos para empezar.</span>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">Aprende computación</p>
+        <h1 id="page-title">Pregunta sobre <em>computación.</em></h1>
+      </section>
+
+      <section class="search-wrap" aria-label="Buscador de preguntas">
+        <form class="search-box" id="question-form" role="search">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <input id="question" name="q" type="search" placeholder="Escribe tu pregunta de computación..." aria-label="Escribe tu pregunta de computación" autocomplete="off" required>
+          <button class="submit" type="submit" aria-label="Consultar respuesta">
+            <span class="submit-label">Preguntar</span>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </form>
+        <p class="hint">Las preguntas sugeridas cambian cada 5 minutos.</p>
+        <div class="suggestions" id="suggestions" aria-label="Preguntas de computación"></div>
+      </section>
+
+      <section class="answer" id="answer-panel" aria-labelledby="answer-question" aria-live="polite" hidden>
+        <div class="answer-top">
+          <span class="answer-label">Respuesta</span>
+          <button class="close-answer" id="close-answer" type="button" aria-label="Cerrar respuesta" title="Cerrar respuesta">×</button>
+        </div>
+        <h2 id="answer-question"></h2>
+        <p class="answer-text" id="answer-text"></p>
+        <a class="answer-link" id="answer-link" target="_blank" rel="noopener noreferrer">Buscar esta pregunta en la web →</a>
+      </section>
+
+      <section class="resources" aria-labelledby="resources-title">
+        <div class="lower-top">
+          <h2 id="resources-title">Sitios para aprender</h2>
+        </div>
+        <div class="resource-list">
+          <a href="https://developer.mozilla.org/es/docs/Learn_web_development" target="_blank" rel="noopener noreferrer"><span>MDN Web Docs</span><span>HTML, CSS y JavaScript →</span></a>
+          <a href="https://www.freecodecamp.org/espanol/learn/" target="_blank" rel="noopener noreferrer"><span>freeCodeCamp en español</span><span>Práctica de programación →</span></a>
+          <a href="https://scratch.mit.edu/" target="_blank" rel="noopener noreferrer"><span>Scratch</span><span>Aprender a programar creando →</span></a>
+          <a href="https://www.csunplugged.org/es/" target="_blank" rel="noopener noreferrer"><span>CS Unplugged</span><span>Conceptos de computación para principiantes →</span></a>
+        </div>
+      </section>
+    </main>
+    <footer>Explicaciones de computación y enlaces para seguir aprendiendo.</footer>
+  </div>
+
+  <script>
+    const form = document.querySelector("#question-form");
+    const input = document.querySelector("#question");
+    const answerPanel = document.querySelector("#answer-panel");
+    const answerQuestion = document.querySelector("#answer-question");
+    const answerText = document.querySelector("#answer-text");
+    const answerLink = document.querySelector("#answer-link");
+
+    const answers = {
+      "que es la computacion": "La computación estudia cómo representar, procesar y comunicar información usando computadoras. Incluye el diseño de programas, el funcionamiento de los equipos y métodos para resolver problemas paso a paso.",
+      "que partes tiene una computadora": "Una computadora tiene componentes físicos (hardware), como el procesador, la memoria RAM, el almacenamiento, la placa base y los dispositivos de entrada y salida. También necesita software, como el sistema operativo y las aplicaciones, para realizar tareas.",
+      "que diferencia hay entre hardware y software": "Hardware es lo que puedes tocar: pantalla, teclado, memoria y procesador. Software son los programas e instrucciones que se ejecutan en el equipo. Ambos trabajan juntos: el hardware ejecuta el software y el software le indica qué tareas realizar.",
+      "que es un sistema operativo": "Es el programa principal que administra una computadora. Coordina el procesador, la memoria, los archivos y los dispositivos, y permite que otras aplicaciones funcionen. Windows, macOS, Linux, Android e iOS son ejemplos.",
+      "que es programar": "Programar es escribir instrucciones para que una computadora realice una tarea. Se usan lenguajes de programación para expresar esas instrucciones; después se prueba el programa y se corrigen los errores.",
+      "que es un algoritmo": "Un algoritmo es una serie finita y ordenada de pasos para resolver un problema o completar una tarea. Una receta es un ejemplo cotidiano; en computación, un programa implementa algoritmos para procesar datos.",
+      "que es un lenguaje de programacion": "Es un lenguaje formal para escribir instrucciones que una computadora puede ejecutar. Python, JavaScript, Java y C son ejemplos. Cada lenguaje tiene reglas y herramientas distintas, y se elige según el tipo de proyecto.",
+      "para que sirve python": "Python es un lenguaje de programación conocido por su sintaxis clara. Se usa para automatizar tareas, crear sitios web, analizar datos, enseñar programación y desarrollar herramientas de inteligencia artificial.",
+      "que significa codigo abierto": "Un programa de código abierto publica su código fuente bajo una licencia que permite a otras personas estudiarlo y, según las condiciones de esa licencia, modificarlo y compartirlo. Linux y Firefox son ejemplos conocidos.",
+      "que es un bug": "Un bug es un error en un programa que hace que se comporte de forma incorrecta o inesperada. Para encontrarlo, se intenta reproducir el problema, revisar los pasos o datos que lo causan y corregir el código.",
+      "como funciona internet": "Internet conecta redes y dispositivos de todo el mundo. Cuando abres una página, tu navegador solicita sus datos a un servidor; la información viaja en paquetes usando protocolos como IP y TCP, y luego el navegador la presenta.",
+      "que es una direccion ip": "Una dirección IP es un identificador numérico que permite localizar un dispositivo dentro de una red para enviarle datos. Hay direcciones IPv4, como 192.0.2.1, e IPv6, que permiten muchísimas más direcciones.",
+      "que hace dns": "DNS funciona como una agenda de internet: convierte nombres fáciles de recordar, como example.com, en direcciones IP que las computadoras usan para encontrar el servidor correcto.",
+      "que es una red informatica": "Una red informática es un conjunto de dispositivos conectados para intercambiar datos y compartir recursos. Puede ser pequeña, como el Wi-Fi de una casa, o conectar redes de todo el mundo, como internet.",
+      "que es el protocolo http": "HTTP es un protocolo que permite a un navegador y a un servidor web intercambiar solicitudes y respuestas. HTTPS añade cifrado mediante TLS para proteger los datos mientras viajan entre ambos.",
+      "que es una base de datos": "Una base de datos organiza información para poder guardarla, buscarla y actualizarla. Por ejemplo, una biblioteca podría almacenar títulos, autores y préstamos. Muchos sitios y aplicaciones usan bases de datos para gestionar sus datos."
+    };
+
+    const questionGroups = [
+      [
+        "¿Qué es la computación?",
+        "¿Qué partes tiene una computadora?",
+        "¿Qué diferencia hay entre hardware y software?",
+        "¿Qué es un sistema operativo?",
+        "¿Qué es un algoritmo?"
+      ],
+      [
+        "¿Qué es programar?",
+        "¿Qué es un lenguaje de programación?",
+        "¿Para qué sirve Python?",
+        "¿Qué significa código abierto?",
+        "¿Qué es un bug?"
+      ],
+      [
+        "¿Cómo funciona internet?",
+        "¿Qué es una dirección IP?",
+        "¿Qué hace DNS?",
+        "¿Qué es una red informática?",
+        "¿Qué es el protocolo HTTP?"
+      ]
+    ];
+
+    const suggestions = document.querySelector("#suggestions");
+    let activeQuestionGroup = 0;
+
+    function renderQuestions() {
+      suggestions.replaceChildren();
+      questionGroups[activeQuestionGroup].forEach((question) => {
+        const button = document.createElement("button");
+        button.className = "suggestion";
+        button.type = "button";
+        button.textContent = question;
+        button.addEventListener("click", () => {
+          input.value = question;
+          ask(question);
+        });
+        suggestions.append(button);
+      });
+    }
+
+    function normalizeQuestion(question) {
+      return question.toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[¿?¡!.,]/g, "").trim();
+    }
+
+    function ask(rawQuery) {
+      const query = rawQuery.trim();
+      if (!query) {
+        input.focus();
+        return;
+      }
+      answerPanel.hidden = false;
+      answerQuestion.textContent = query;
+      answerLink.classList.remove("visible");
+      answerPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      const normalizedQuery = normalizeQuestion(query);
+      const answer = answers[normalizedQuery];
+      if (answer) {
+        answerText.textContent = answer;
+      } else {
+        answerText.textContent = "Todavía no tengo una explicación preparada para esta pregunta. Puedes buscarla en internet con este enlace.";
+        answerLink.href = `https://duckduckgo.com/?q=${encodeURIComponent(query)}`;
+        answerLink.classList.add("visible");
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      ask(input.value);
+    });
+
+    renderQuestions();
+    window.setInterval(() => {
+      activeQuestionGroup = (activeQuestionGroup + 1) % questionGroups.length;
+      renderQuestions();
+    }, 5 * 60 * 1000);
+
+    document.querySelector("#close-answer").addEventListener("click", () => {
+      answerPanel.hidden = true;
+    });
+
+  </script>
+</body>
+</html>
